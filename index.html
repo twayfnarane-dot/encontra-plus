@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1266d5"><title>ENCONTRA+ | Nampula</title>
+<style>
+:root{--blue:#1266d5;--navy:#0b2852;--pale:#eef5ff;--ink:#17243a;--muted:#64748b;--line:#e3eaf4}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#0b2852,#1677e8);color:white;padding:22px 18px 24px;border-radius:0 0 23px 23px}
+.brand{font-size:27px;font-weight:850;letter-spacing:-1px}.brand span{color:#9fd0ff}.tag{margin:4px 0 16px;color:#dceaff;font-size:13px}
+.search{display:flex;gap:8px;background:white;padding:7px;border-radius:13px}.search input{min-width:0;flex:1;border:0;outline:0;padding:10px;font-size:15px}.search button,.primary{border:0;background:var(--blue);color:white;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
+main{max-width:760px;margin:auto;padding:17px}.nav{display:flex;gap:8px;overflow:auto;margin:0 0 18px}.nav button{white-space:nowrap;border:1px solid #d9e4f2;background:white;color:var(--blue);padding:10px 13px;border-radius:10px;font-weight:700}.nav button.active{background:var(--blue);color:white}
+h2{font-size:18px;margin:8px 0 12px}.sub{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.cat{border:1px solid var(--line);background:white;border-radius:13px;padding:13px 4px;text-align:center;cursor:pointer;min-height:88px}.cat .emoji{font-size:24px;display:block;margin-bottom:6px}.cat b{font-size:12px}.cat.active{border:2px solid var(--blue);background:var(--pale);padding:12px 3px}
+.actions{display:flex;gap:9px;margin:15px 0}.actions button{flex:1;border:1px solid #d9e4f2;background:white;color:var(--blue);border-radius:11px;padding:12px;font-weight:700}
+.results{display:grid;gap:9px}.place,.panel,.formcard{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}.place{display:flex;gap:11px;align-items:center}.placeicon{width:42px;height:42px;border-radius:12px;background:var(--pale);display:grid;place-items:center;font-size:22px;flex-shrink:0}.place h3{font-size:14px;margin:0 0 3px}.place p{font-size:12px;color:var(--muted);margin:0}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;border:1px solid #d5deeb;border-radius:9px;padding:11px;font:inherit;background:white}textarea{min-height:76px;resize:vertical}.hint{font-size:11px;color:var(--muted);margin-top:5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.wide{grid-column:1/-1}.check{display:flex;gap:8px;align-items:flex-start;font-size:12px;margin:13px 0}.check input{width:auto;margin-top:2px}.full{width:100%;margin-top:12px}.notice{background:#fff8e7;border:1px solid #f2dfae;border-radius:11px;padding:11px;font-size:12px;color:#76551b;margin:13px 0}.status{font-size:11px;font-weight:700;padding:4px 8px;border-radius:20px;background:#fff1cf;color:#805b00}.status.ok{background:#e4f7eb;color:#17683a}.status.no{background:#ffebeb;color:#a12b2b}.requesthead{display:flex;justify-content:space-between;gap:8px;align-items:center}.request p{font-size:12px;color:var(--muted);margin:5px 0}.request-actions{display:flex;gap:8px;margin-top:10px}.request-actions button{flex:1;padding:9px;border-radius:9px;border:0;font-weight:700}.approve{background:#e4f7eb;color:#17683a}.reject{background:#ffebeb;color:#a12b2b}.hidden{display:none!important}footer{text-align:center;color:#8793a5;font-size:11px;padding:22px}
+@media(max-width:390px){.grid{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style></head>
+<body>
+<header><div class="brand">ENCONTRA<span>+</span></div><div class="tag">Encontra perto de ti. Em tempo real. · Nampula</div><div class="search"><input id="q" placeholder="O que procuras hoje?"><button onclick="search()">Pesquisar</button></div></header>
+<main>
+<nav class="nav"><button id="tabExplore" class="active" onclick="tab('explore')">Explorar</button><button id="tabRegister" onclick="tab('register')">Registar estabelecimento</button><button id="tabAdmin" onclick="tab('admin')">Administração (demonstração)</button></nav>
+<section id="explore">
+<h2>Explorar categorias</h2><div class="grid" id="cats"></div>
+<div class="actions"><button onclick="locate()">◎ Encontrar perto de mim</button><button onclick="showAll()">Ver tudo</button></div>
+<h2 id="resultTitle">Sugestões de demonstração</h2><div class="results" id="results"></div>
+<div class="notice"><b>Demonstração:</b> os estabelecimentos abaixo são fictícios. Não usar para emergências. Dados reais serão adicionados após confirmação.</div>
+</section>
+<section id="register" class="hidden">
+<h2>Solicitar registo de estabelecimento</h2>
+<p class="sub">Qualquer proprietário ou representante pode enviar um pedido. O estabelecimento só aparece publicamente depois da aprovação da administração.</p>
+<form class="formcard" id="regForm">
+<div class="formgrid">
+<div class="wide"><label>Nome do estabelecimento *</label><input name="name" required placeholder="Ex.: Farmácia, oficina, restaurante..."></div>
+<div><label>Categoria *</label><select name="category" required><option value="">Selecionar</option><option>Saúde</option><option>Alimentação</option><option>Transportes</option><option>Mecânica</option><option>Comércio</option><option>Alojamento</option><option>Profissionais</option><option>Serviços públicos</option></select></div>
+<div><label>Nome do responsável *</label><input name="owner" required placeholder="Nome completo"></div>
+<div><label>Telefone *</label><input name="phone" required type="tel" placeholder="+258 ..."></div>
+<div><label>WhatsApp (opcional)</label><input name="whatsapp" type="tel" placeholder="+258 ..."></div>
+<div class="wide"><label>Endereço / bairro *</label><input name="address" required placeholder="Rua, bairro, cidade"></div>
+<div><label>Horário de funcionamento</label><input name="hours" placeholder="Ex.: 08h–17h"></div>
+<div><label>Localização / link do mapa</label><input name="location" placeholder="Link ou coordenadas, se tiver"></div>
+<div class="wide"><label>Descrição dos serviços</label><textarea name="description" placeholder="Explique brevemente os serviços oferecidos"></textarea></div>
+</div>
+<label class="check"><input type="checkbox" required><span>Confirmo que os dados fornecidos são verdadeiros e autorizo a sua verificação pela equipa ENCONTRA+.</span></label>
+<button class="primary full" type="submit">Enviar pedido para aprovação</button>
+<div id="formMessage" class="notice hidden"></div>
+</form>
+<div class="notice">Não envie documentos sensíveis nesta demonstração. Na versão online, o envio será protegido e os dados serão armazenados com acesso restrito.</div>
+</section>
+<section id="admin" class="hidden">
+<h2>Painel de aprovação</h2>
+<p class="sub">Área demonstrativa. Os pedidos enviados neste navegador aparecem abaixo. Ainda não existe autenticação nem base de dados ligada.</p>
+<div class="notice"><b>Importante:</b> este painel não está protegido por palavra-passe. Não o utilize para gerir dados reais até ligarmos autenticação e permissões de administrador.</div>
+<div id="requests" class="results"></div>
+</section>
+</main><footer>ENCONTRA+ · Protótipo de desenvolvimento · Nampula, Moçambique</footer>
+<script>
+const categories=[{id:"saude",name:"Saúde",emoji:"🏥"},{id:"alimentacao",name:"Alimentação",emoji:"🍽️"},{id:"transportes",name:"Transportes",emoji:"🚕"},{id:"mecanica",name:"Mecânica",emoji:"🔧"},{id:"comercio",name:"Comércio",emoji:"🛍️"},{id:"alojamento",name:"Alojamento",emoji:"🛏️"},{id:"profissionais",name:"Profissionais",emoji:"🧰"},{id:"publicos",name:"Serviços públicos",emoji:"🏛️"}];
+const places=[["Unidade de saúde (exemplo)","saude","Hospital ou clínica · Contacto por confirmar"],["Farmácia (exemplo)","saude","Farmácia · Contacto por confirmar"],["Restaurante (exemplo)","alimentacao","Restaurante · Horário por confirmar"],["Táxi (exemplo)","transportes","Transporte local · Disponibilidade por confirmar"],["Oficina (exemplo)","mecanica","Mecânica automóvel · Contacto por confirmar"],["Loja (exemplo)","comercio","Comércio · Horário por confirmar"],["Hotel (exemplo)","alojamento","Alojamento · Contacto por confirmar"],["Técnico (exemplo)","profissionais","Prestador de serviços · Contacto por confirmar"],["Instituição pública (exemplo)","publicos","Serviço público · Horário por confirmar"]];
+let active="all", requests=[];
+const cats=document.getElementById("cats");
+categories.forEach(c=>{let b=document.createElement("button");b.className="cat";b.innerHTML=`<span class="emoji">${c.emoji}</span><b>${c.name}</b>`;b.onclick=()=>{active=c.id;renderCats();render()};b.id="cat-"+c.id;cats.appendChild(b)});
+function tab(t){["explore","register","admin"].forEach(x=>{document.getElementById(x).classList.toggle("hidden",x!==t);document.getElementById("tab"+x[0].toUpperCase()+x.slice(1)).classList.toggle("active",x===t)});if(t==="admin")renderRequests()}
+function renderCats(){document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));if(active!=="all")document.getElementById("cat-"+active).classList.add("active")}
+function render(query=""){let data=places.filter(p=>(active==="all"||p[1]===active)&&(!query||(p[0]+" "+p[2]).toLowerCase().includes(query.toLowerCase())));document.getElementById("results").innerHTML=data.map(p=>{let c=categories.find(x=>x.id===p[1]);return `<div class="place"><div class="placeicon">${c.emoji}</div><div><h3>${p[0]}</h3><p>${p[2]}</p></div></div>`}).join("")||"<p class='sub'>Nenhum resultado encontrado.</p>"}
+function search(){render(document.getElementById("q").value.trim());document.getElementById("resultTitle").textContent="Resultados da pesquisa"}
+function showAll(){active="all";document.getElementById("q").value="";renderCats();document.getElementById("resultTitle").textContent="Sugestões de demonstração";render()}
+function locate(){if(!navigator.geolocation){alert("Este navegador não disponibiliza localização.");return}navigator.geolocation.getCurrentPosition(p=>alert("GPS recebido. A integração completa do mapa será feita numa próxima etapa."),()=>alert("Não foi possível obter a localização. Verifica as permissões do GPS."))}
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+document.getElementById("regForm").addEventListener("submit",e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target).entries());d.status="Pendente";d.id=Date.now();requests.push(d);e.target.reset();let m=document.getElementById("formMessage");m.textContent="Pedido recebido nesta demonstração. Estado: PENDENTE DE APROVAÇÃO. Na versão online, receberás uma confirmação e poderás acompanhar o pedido.";m.classList.remove("hidden")});
+function renderRequests(){let root=document.getElementById("requests");if(!requests.length){root.innerHTML="<div class='panel sub'>Ainda não existem pedidos enviados nesta sessão. Experimenta preencher o formulário de registo.</div>";return}root.innerHTML=requests.map(r=>`<div class="panel request"><div class="requesthead"><b>${esc(r.name)}</b><span class="status ${r.status==="Aprovado"?"ok":r.status==="Rejeitado"?"no":""}">${r.status}</span></div><p>${esc(r.category)} · ${esc(r.address)} · ${esc(r.phone)}</p><p>Responsável: ${esc(r.owner)}</p><p>${esc(r.description||"Sem descrição")}</p>${r.status==="Pendente"?`<div class="request-actions"><button class="approve" onclick="decide(${r.id},'Aprovado')">Aprovar</button><button class="reject" onclick="decide(${r.id},'Rejeitado')">Rejeitar</button></div>`:""}</div>`).join("")}
+function decide(id,status){let r=requests.find(x=>x.id===id);if(r)r.status=status;renderRequests()}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+render();
+</script></body></html>
